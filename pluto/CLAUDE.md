@@ -96,6 +96,12 @@ the other keys: keep it outside the repo.
   proposes (`reply`, `save`, `done`, `reschedule`, `read`, `cant`); core checks and applies (only the
   user's own open items can be marked done or moved; a moved item's reminders start afresh).
 - `bot.py` — Telegram adapter only. `simulate.py` — terminal adapter, same flow.
+  `api.py` — HTTP/JSON adapter for the iOS app (`../ios/`), same flow and same database (the app
+  shows the Telegram user's memory). Bearer `PLUTO_API_TOKEN` (≥24 chars) on every route but
+  `/api/health`; no token, no API (fail closed). Listens on 127.0.0.1 unless `PLUTO_API_HOST`;
+  error bodies are Pluto's own words, never exception text. `bot.py` serves it in a thread when the
+  token is set (its jobs keep running); `python api.py` alone also runs the jobs, writing nudges and
+  the digest into the chat for the app to pick up. The app keeps no copy of the conversation.
   `watchdog.py` — exits the bot after 5 minutes without any answer from Telegram's
   long poll, so the supervisor (launchd, Railway) restarts it.
 - `db.py` — SQLite. Every time-dependent function takes an optional `now`. Full-text

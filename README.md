@@ -6,7 +6,7 @@ remembers what matters, keeps your to-dos and reminders, nudges you until things
 answers questions like *"what's on my plate this week?"* or *"what did we discuss about the
 YouTube idea?"* using only what you actually told it.
 
-Code, setup and commands: [`pluto/`](pluto/) · Product rules: [`pluto/CLAUDE.md`](pluto/CLAUDE.md) ·
+Code, setup and commands: [`pluto/`](pluto/) · iPhone app: [`ios/`](ios/) · Product rules: [`pluto/CLAUDE.md`](pluto/CLAUDE.md) ·
 Research and roadmap: [`pluto/docs/borrow-plan.md`](pluto/docs/borrow-plan.md)
 
 > **Status:** working prototype, used on my own phone. Every feature is covered by automated tests

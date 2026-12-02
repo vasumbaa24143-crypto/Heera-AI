@@ -25,6 +25,7 @@ from telegram.ext import (  # noqa: E402
     filters,
 )
 
+import api  # noqa: E402
 import core  # noqa: E402
 import db  # noqa: E402
 import llm  # noqa: E402
@@ -507,6 +508,7 @@ KEY_REPORT = [
     ("GOOGLE_APPS_SCRIPT_SECRET", "Apps Script secret word", "optional"),
     ("GOOGLE_SHEETS_ID", "Google Sheet via service account (sheet id or URL)", "optional"),
     ("GOOGLE_SERVICE_ACCOUNT_FILE", "Google service account key file (path)", "optional"),
+    ("PLUTO_API_TOKEN", "iOS app API token (api.py)", "optional"),
 ]
 
 
@@ -523,9 +525,29 @@ def key_report() -> str:
     how = {"apps_script": "Apps Script", "service_account": "service account"}.get(sheets.mode(), "")
     lines.append(f"Google Sheet: {f'✓ via {how}' if not sheets.problem() else sheets.problem()}")
     lines.extend(sheet_reader.status())
+    lines.append(f"iOS app API: {start_api_problem() or '✓ ready (%s:%s)' % api.host_port()}")
     if not llm.providers():
         lines.append("✗ Set at least one AI key.")
     return "\n".join(lines)
+
+
+def start_api_problem() -> str:
+    """Why the iOS app's API won't start with the bot, or "" when it will."""
+    why = api.problem()
+    return "– off (set PLUTO_API_TOKEN to serve the iOS app)" if why == "PLUTO_API_TOKEN is not set" \
+        else (f"✗ {why}" if why else "")
+
+
+def maybe_serve_api():
+    """Serve the iOS app's API next to the bot when PLUTO_API_TOKEN is set. The bot's
+    jobs keep sending reminders to Telegram; they also land in the chat the app shows."""
+    if api.problem() == "PLUTO_API_TOKEN is not set":
+        return None
+    try:
+        return api.serve_in_thread(llm)
+    except (SystemExit, OSError) as e:
+        log.warning("iOS app API not started: %s", e)
+        return None
 
 
 def dashboard_json() -> str:
@@ -547,6 +569,7 @@ def main() -> None:
     db.init()
     dog = watchdog.Watchdog()
     app = build_app(dog)
+    maybe_serve_api()
     dog.start()
     log.info("Pluto is running (AI: %s)", llm.describe())
     app.run_polling()
