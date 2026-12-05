@@ -416,6 +416,15 @@ def recent_messages(user_id, limit=100):
     return rows[::-1]
 
 
+def messages_after(user_id, after_id=0, limit=200):
+    """Messages newer than `after_id`, oldest first (for the iOS app's chat sync)."""
+    with conn() as c:
+        return c.execute(
+            "SELECT * FROM messages WHERE user_id=? AND id>? ORDER BY id ASC LIMIT ?",
+            (user_id, after_id, limit),
+        ).fetchall()
+
+
 def forget_messages(user_id) -> int:
     """Clear the conversation log and everything derived from it: summaries and profile
     facts (saved items are kept)."""

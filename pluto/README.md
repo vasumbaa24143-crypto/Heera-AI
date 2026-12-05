@@ -63,6 +63,14 @@ that **starts when you log in and restarts itself if it stops**.
 - Logs are in `~/Library/Logs/Pluto/pluto.log`. The background job is `~/Library/LaunchAgents/com.heeralal.pluto.plist`.
 - Don't also run `python bot.py` by hand while it's installed: two copies would fight over Telegram.
 
+## iPhone app
+
+`../ios/` is a native iOS app with everything above: chat, voice notes, replies, buttons, your items
+by day, summary, facts, topics, digest, AI choice, Google Sheet, export and forget. Reminders ring
+from the phone at their time. It talks to this folder through `api.py`: set `PLUTO_API_TOKEN` in
+`pluto.env` and the bot serves it (or run `python api.py` on its own). Setup, Tailscale and
+TestFlight steps: [`../ios/README.md`](../ios/README.md).
+
 ## Try it without Telegram
 
 ```bash
